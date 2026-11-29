@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume–Job Suitability Evaluation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Resume–Job Suitability Evaluation System</h1>
+      <p class="subtitle">AI-Powered Candidate Screening and Job Matching</p>
+    </div>
+  </header>
+
+  <div id="system-status" class="status" role="status" hidden></div>
+
+  <main class="wrap layout">
+    <!-- ================= Input ================= -->
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">Candidate and role</h2>
+
+      <form id="eval-form" novalidate>
+        <fieldset class="field">
+          <legend>Resume</legend>
+
+          <div class="tabs" role="tablist" aria-label="Resume input method">
+            <button type="button" role="tab" id="tab-pdf" class="tab is-active"
+                    aria-selected="true" aria-controls="pane-pdf" data-mode="pdf">Upload PDF</button>
+            <button type="button" role="tab" id="tab-text" class="tab"
+                    aria-selected="false" aria-controls="pane-text" data-mode="text" tabindex="-1">Enter text</button>
+          </div>
+
+          <div id="pane-pdf" role="tabpanel" aria-labelledby="tab-pdf">
+            <label class="dropzone" id="dropzone" for="resume-pdf">
+              <input type="file" id="resume-pdf" name="resume_pdf" accept="application/pdf,.pdf">
+              <span class="dz-title" id="dz-title">Choose a PDF or drop it here</span>
+              <span class="dz-hint" id="dz-hint">Text-based PDF, up to 5 MB</span>
+            </label>
+          </div>
+
+          <div id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+            <textarea id="resume-text" name="resume_text" rows="10"
+                      placeholder="Paste the full resume text here" aria-label="Resume text"></textarea>
+            <p class="counter"><span id="resume-count">0</span> characters</p>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="job-description" class="legend">Job description</label>
+          <textarea id="job-description" name="job_description" rows="9"
+                    placeholder="Paste the job description, including required skills, experience and qualifications"></textarea>
+          <p class="counter"><span id="job-count">0</span> characters</p>
+        </div>
+
+        <div id="form-error" class="alert" role="alert" hidden></div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submit-label">Evaluate Resume</span>
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= Results ================= -->
+    <section class="panel results" aria-labelledby="results-title" aria-live="polite">
+      <h2 id="results-title">Evaluation</h2>
+
+      <div id="empty-state" class="empty">
+        <p class="empty-lead">No evaluation yet.</p>
+        <p>Add a resume and a job description, then select <strong>Evaluate Resume</strong>. The score, matched and missing skills, and the explanation appear here.</p>
+      </div>
+
+      <div id="result-body" hidden>
+        <div class="score-card">
+          <div class="dial" id="dial">
+            <svg viewBox="0 0 200 118" role="img" aria-label="Suitability score dial">
+              <path class="dial-track" d="M 12 106 A 88 88 0 0 1 188 106" pathLength="100"/>
+              <path class="dial-fill" id="dial-fill" d="M 12 106 A 88 88 0 0 1 188 106" pathLength="100"/>
+            </svg>
+            <div class="dial-readout">
+              <span class="dial-number" id="score-number">0</span><span class="dial-max">/ 100</span>
+            </div>
+          </div>
+          <div class="score-meta">
+            <p class="meta-label">Suitability</p>
+            <p class="category" id="category">–</p>
+          </div>
+        </div>
+
+        <div class="skills-grid">
+          <article class="block">
+            <h3>Matched skills <span class="count" id="matched-count">0</span></h3>
+            <ul class="chips chips-good" id="matched-skills"></ul>
+          </article>
+          <article class="block">
+            <h3>Missing detected job skills <span class="count" id="missing-count">0</span></h3>
+            <ul class="chips chips-bad" id="missing-skills"></ul>
+          </article>
+        </div>
+
+        <article class="block">
+          <h3>Experience assessment</h3>
+          <div class="value" id="experience"></div>
+        </article>
+
+        <article class="block">
+          <h3>Qualification assessment</h3>
+          <div class="value" id="qualification"></div>
+        </article>
+
+        <article class="block block-explain">
+          <h3>Prediction explanation</h3>
+          <div class="value" id="explanation"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Built for the CampusPe AI/ML internship assignment. Scores come from the trained Logistic Regression model and hybrid scoring function.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
